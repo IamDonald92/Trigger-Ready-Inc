@@ -343,6 +343,46 @@
   ]
 }
 </script>
+
+<!-- Upcoming event. Lets Google show the date and price directly in search results.
+     Remove or replace this block once Lone Wolf Day 4th Edition has passed. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SportsEvent",
+  "name": "Lone Wolf Day 4th Edition",
+  "description": "Solo paintball day at Lion Park Field. Sign up on your own and we build the squads on the day. 200 paintballs and full kit included. 20 spots only.",
+  "startDate": "2026-11-28",
+  "eventStatus": "https://schema.org/EventScheduled",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "image": "https://triggerready.co.bw/lone-wolf-day-4.jpg",
+  "url": "https://triggerready.co.bw/#events",
+  "maximumAttendeeCapacity": 20,
+  "location": {
+    "@type": "Place",
+    "name": "Lion Park Field",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Gaborone",
+      "addressRegion": "South-East District",
+      "addressCountry": "BW"
+    }
+  },
+  "organizer": {
+    "@type": "Organization",
+    "name": "Trigger Ready Inc",
+    "url": "https://triggerready.co.bw/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "250",
+    "priceCurrency": "BWP",
+    "availability": "https://schema.org/InStock",
+    "url": "https://triggerready.co.bw/#events",
+    "validFrom": "2026-11-15"
+  }
+}
+</script>
 </head>
 <body>
 
@@ -404,17 +444,28 @@
       <p class="sec-sub center">Scheduled battles, tournaments and special days. Lock in your slot early &mdash; spaces fill fast.</p>
     </div>
 
-    <article class="event tba">
+    <article class="event">
+      <a class="ev-flyer" href="lone-wolf-day-4.jpg" target="_blank" rel="noopener" aria-label="Open the Lone Wolf Day 4th Edition flyer">
+        <img src="lone-wolf-day-4.jpg" alt="Lone Wolf Day 4th Edition flyer: Saturday 28 November 2026 at Lion Park Field, 20 spots, P250 per player" data-n="lone-wolf-day-4" data-i="0" onerror="galFallback(this)">
+        <span class="ev-flyer-hint">View flyer</span>
+      </a>
       <div class="ev-body">
-        <span class="ev-tag">&#128308; Next up &middot; Date to be announced</span>
+        <span class="ev-tag">&#128308; Next up &middot; Saturday 28 November</span>
         <h3>Lone Wolf Day <span class="ev-ed">4th Edition</span></h3>
-        <p class="ev-lead">Flying solo? Join the Lone Wolf list and you will be the first to know when we lock in the next date. Sign up on your own and we put you in a squad on the day.</p>
+        <p class="ev-lead">No team? No problem. Sign up on your own and we put you in a squad on the day. Twenty spots only, and once they are gone they are gone.</p>
         <div class="ev-meta">
-          <div><span class="k">Date</span><span class="v">To be announced</span></div>
-          <div><span class="k">Format</span><span class="v">Solo sign up &middot; we build the squads</span></div>
+          <div><span class="k">Date</span><span class="v">Sat, 28 Nov 2026</span></div>
+          <div><span class="k">Location</span><span class="v">Lion Park Field</span></div>
+          <div><span class="k">Price</span><span class="v">P250 per player</span></div>
+          <div><span class="k">Spots</span><span class="v">20 only</span></div>
         </div>
+        <ul class="ev-list">
+          <li>200 paintballs and full kit included</li>
+          <li>Join solo, we build the squads on the day</li>
+          <li>No experience needed, we run you through everything first</li>
+        </ul>
         <div class="ev-cta">
-          <a class="btn btn-wa" href="https://wa.me/26773820883?text=Hi%20Trigger%20Ready%20Inc%21%20Please%20add%20me%20to%20the%20LONE%20WOLF%20DAY%20list.%20Let%20me%20know%20when%20the%204th%20Edition%20date%20is%20set.%20My%20name%20is%3A%20" target="_blank" rel="noopener">Join the Lone Wolf list</a>
+          <a class="btn btn-wa" href="https://wa.me/26773820883?text=Hi%20Trigger%20Ready%20Inc%21%20I%20want%20to%20claim%20a%20spot%20for%20LONE%20WOLF%20DAY%204th%20Edition%20on%20Saturday%2028%20November.%20My%20name%20is%3A%20" target="_blank" rel="noopener">Claim your spot</a>
           <a class="btn btn-ghost" href="#book">Got 4 or more? Book any day</a>
         </div>
       </div>
