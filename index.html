@@ -312,6 +312,27 @@
   .lb img{max-width:94vw;max-height:90vh;border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
   .lb-close{position:absolute;top:14px;right:26px;color:#fff;font-family:'Teko';font-size:46px;line-height:1;cursor:pointer;opacity:.85}
   .lb-close:hover{opacity:1;color:var(--red)}
+  /* TARGET LEADERBOARD */
+  .lb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:end;max-width:860px;margin:0 auto}
+  .lb-card{background:var(--bg-3);border:1px solid var(--line);border-radius:var(--radius);padding:26px 18px;text-align:center}
+  .lb-card.r1{order:2;border-color:var(--red);padding:38px 18px;box-shadow:0 0 0 1px var(--red),0 18px 40px rgba(255,42,42,.15)}
+  .lb-card.r2{order:1}
+  .lb-card.r3{order:3}
+  .lb-rank{font-family:'Teko';font-size:22px;letter-spacing:2px;color:var(--muted)}
+  .lb-card.r1 .lb-rank{color:var(--red)}
+  .lb-name{font-family:'Teko';font-size:32px;line-height:1.05;margin:6px 0 4px;text-transform:uppercase;color:#fff;word-break:break-word}
+  .lb-score{font-family:'Teko';font-size:56px;line-height:1;color:#fff}
+  .lb-card.r1 .lb-score{font-size:72px;color:var(--red)}
+  .lb-unit{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+  .lb-date{font-size:13px;color:var(--muted);margin-top:8px}
+  .lb-card.empty .lb-name,.lb-card.empty .lb-score{color:var(--muted)}
+  .lb-foot{color:var(--muted);font-size:14px;margin-top:26px}
+  .lb-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  @media(max-width:640px){
+    .lb-grid{grid-template-columns:1fr;max-width:380px}
+    .lb-card.r1,.lb-card.r2,.lb-card.r3{order:0}
+    .lb-card.r1{padding:30px 18px}
+  }
 </style>
 <script type="application/ld+json">
 {
@@ -395,6 +416,7 @@
     </a>
     <nav class="links" id="navlinks">
       <a href="#events">Events</a>
+      <a href="#leaderboard">Leaderboard</a>
       <a href="#about">About</a>
       <a href="#included">What's Included</a>
       <a href="#gallery">Gallery</a>
@@ -509,6 +531,75 @@
     <p class="ev-foot center">More events coming soon &mdash; follow us on <a href="https://www.facebook.com/TriggerReadyInc/" target="_blank" rel="noopener" style="color:var(--red)">Facebook</a> so you never miss a battle.</p>
   </div>
 </section>
+
+<!-- TARGET SHOOTING LEADERBOARD
+     Scores live in the Google Sheet "Trigger Ready Target Leaderboard" (triggerreadymedia@gmail.com).
+     Add one row per shooter: Date, Name, Score, Session. The site shows each player's best score, top 3.
+     The sheet must be shared as "Anyone with the link: Viewer" or this section shows the empty state. -->
+<section id="leaderboard">
+  <div class="wrap">
+    <div class="center" style="margin-bottom:42px">
+      <div class="eyebrow">Target Challenge</div>
+      <h2 class="sec-title">Leaderboard</h2>
+      <p class="sec-sub center">Take on the target challenge at your session. The top three sharpshooters of all time live here, updated every weekend. Think you can knock them off?</p>
+    </div>
+    <div class="lb-grid" id="lbGrid">
+      <div class="lb-card r2 empty"><div class="lb-rank">2nd</div><div class="lb-name">Open spot</div><div class="lb-score">&ndash;</div></div>
+      <div class="lb-card r1 empty"><div class="lb-rank">&#127942; 1st</div><div class="lb-name">Open spot</div><div class="lb-score">&ndash;</div></div>
+      <div class="lb-card r3 empty"><div class="lb-rank">3rd</div><div class="lb-name">Open spot</div><div class="lb-score">&ndash;</div></div>
+    </div>
+    <p class="lb-foot center" id="lbFoot">The board opens Saturday 28 November. Be the first name on it.</p>
+    <div class="lb-cta">
+      <a class="btn btn-primary" href="#book">Book a session and take your shot</a>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  var SHEET_ID='17XVR-PnXKHSx_r7KAypyJ8tgp4UP5l-HGIog1pgLcxU';
+  var URL='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&gid=0';
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function parseCSV(t){
+    var rows=[],row=[],f='',q=false;
+    for(var i=0;i<t.length;i++){
+      var c=t[i];
+      if(q){ if(c=='"'){ if(t[i+1]=='"'){f+='"';i++;} else q=false; } else f+=c; }
+      else if(c=='"') q=true;
+      else if(c==','){row.push(f);f='';}
+      else if(c=='\n'||c=='\r'){ if(c=='\r'&&t[i+1]=='\n') i++; row.push(f);rows.push(row);row=[];f=''; }
+      else f+=c;
+    }
+    if(f!==''||row.length){row.push(f);rows.push(row);}
+    return rows;
+  }
+  fetch(URL).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){
+    if(/^\s*</.test(t)) throw 0; // sheet not shared, Google returned a sign in page
+    var rows=parseCSV(t); if(rows.length<2) return;
+    var h=rows[0].map(function(x){return x.trim().toLowerCase();});
+    var iD=h.indexOf('date'),iN=h.indexOf('name'),iS=h.indexOf('score');
+    if(iN<0||iS<0) return;
+    var best={},order=0,lastDate='';
+    rows.slice(1).forEach(function(r){
+      var name=(r[iN]||'').trim(), score=parseFloat(r[iS]);
+      if(!name||isNaN(score)) return;
+      var d=iD>=0?(r[iD]||'').trim():''; if(d) lastDate=d;
+      var k=name.toLowerCase();
+      if(!best[k]||score>best[k].score) best[k]={name:name,score:score,date:d,o:order};
+      order++;
+    });
+    var list=Object.keys(best).map(function(k){return best[k];})
+      .sort(function(a,b){return b.score-a.score||a.o-b.o;}).slice(0,3);
+    if(!list.length) return;
+    var labels=['&#127942; 1st','2nd','3rd'];
+    document.getElementById('lbGrid').innerHTML=[0,1,2].map(function(i){
+      var p=list[i];
+      if(!p) return '<div class="lb-card r'+(i+1)+' empty"><div class="lb-rank">'+labels[i]+'</div><div class="lb-name">Open spot</div><div class="lb-score">&ndash;</div></div>';
+      return '<div class="lb-card r'+(i+1)+'"><div class="lb-rank">'+labels[i]+'</div><div class="lb-name">'+esc(p.name)+'</div><div class="lb-score">'+esc(p.score)+'</div><div class="lb-unit">points</div>'+(p.date?'<div class="lb-date">Set '+esc(p.date)+'</div>':'')+'</div>';
+    }).join('');
+    document.getElementById('lbFoot').textContent=lastDate?('Last updated '+lastDate+'. Scores are added after every weekend session.'):'Scores are added after every weekend session.';
+  }).catch(function(){});
+})();
+</script>
 
 <!-- ABOUT -->
 <section id="about">
