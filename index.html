@@ -768,6 +768,11 @@
             <label for="name">Your name</label>
             <input id="name" name="name" type="text" placeholder="e.g. Kabo M." required />
           </div>
+          <div>
+            <label for="phone">WhatsApp number</label>
+            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 73 820 883" required />
+          </div>
+          <input id="company_site" name="company_site" type="text" style="position:absolute;left:-9999px;opacity:0" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="row2">
             <div>
               <label for="date">Preferred date</label>
@@ -877,10 +882,27 @@
   // min date = today
   document.getElementById('date').min = new Date().toISOString().split('T')[0];
 
+  // Sends one enquiry to the CRM in the background. If it fails, WhatsApp still opens as normal.
+  function saveLead(lead){
+    try{
+      if(document.getElementById('company_site').value) return;   // hidden field: only spam bots fill it in
+      var d = lead.phone.replace(/\D/g,'').replace(/^00/,'');
+      lead.phone = d.length === 8 ? '267' + d : d;                // Botswana numbers get 267 so the CRM's WhatsApp button works
+      var sig = JSON.stringify(lead);
+      if(window.lastLead === sig) return;                         // same enquiry tapped twice
+      window.lastLead = sig;
+      fetch('https://script.google.com/macros/s/AKfycbxqYwVAR13bPKvWeb5svsZ3Ps_f5NL_dlKRzkuPthGa8w1Q0jAQZzOfGFbjZSeY1VqY3g/exec', {
+        method:'POST', mode:'no-cors', keepalive:true,
+        body: JSON.stringify({ action:'addlead', webKey:'web-add-only-7Kq2mX9t', lead:lead })
+      }).catch(function(){ window.lastLead = ''; });
+    }catch(err){}
+  }
+
   // Booking -> WhatsApp prefill
   function sendBooking(e){
     e.preventDefault();
     var name = document.getElementById('name').value.trim();
+    var phone = document.getElementById('phone').value.trim();
     var date = document.getElementById('date').value;
     var players = document.getElementById('players').value;
     var loc = document.getElementById('location').value;
@@ -888,10 +910,16 @@
     var msg = document.getElementById('msg').value.trim();
 
     if(parseInt(players,10) < 4){ alert('Minimum 4 players to book a session.'); return false; }
+    if(phone.replace(/\D/g,'').length < 7){ alert('Please check your WhatsApp number.'); return false; }
+
+    // CRM LEAD CAPTURE: DO NOT REMOVE. Saves the enquiry to the CRM even if the visitor never presses send in WhatsApp.
+    // This key can only ADD a lead. Never put the CRM's own token in this file, because anyone can read this page's code.
+    saveLead({ name:name, phone:phone, date:date, players:players, location:loc, occasion:occ, package:'', notes:msg });
 
     var lines = [
       "🔴 *PAINTBALL BOOKING REQUEST*", "",
       "*Name:* " + name,
+      "*Number:* " + phone,
       "*Date:* " + date,
       "*Players:* " + players,
       "*Location:* " + loc,
